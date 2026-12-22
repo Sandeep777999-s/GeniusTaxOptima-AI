@@ -3,10 +3,11 @@
 
 {% block public_content %}
 <div class="auth-wrapper">
+  {{ tax_orbit() }}
   <div class="card-clean p-4 p-md-5 shadow-sm" style="width: 100%; max-width: 460px;">
     <div class="text-center mb-4">
       <a href="{{ url_for('dashboard.landing') }}" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-2">
-        <span class="brand-icon"><i class="bi bi-calculator-fill"></i></span>
+        {{ brand_mark() }}
         <span class="fs-4 fw-bold brand-wordmark heading-glass">TaxOptima AI</span>
       </a>
       <h2 class="h5 fw-bold mt-2 mb-1">Create Your Account</h2>

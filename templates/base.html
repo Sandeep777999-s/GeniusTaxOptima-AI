@@ -1,3 +1,79 @@
+{% macro brand_mark() -%}
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#d4aaff"/>
+        <path d="M11 26v-8m7 8V13m7 13V8" stroke="#0c071b" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+{%- endmacro %}
+{% macro tax_orbit() -%}
+<figure class="orbit-figure">
+      <canvas width="1040" height="1040" aria-hidden="true"></canvas>
+      <span class="orbit-hra">HRA</span><span class="orbit-80c">80C</span><span class="orbit-87a">87A</span>
+      <figcaption><strong>What is an HRA exemption?</strong></figcaption>
+      <button type="button" hidden aria-label="Pause animation"></button>
+    </figure>
+<script>
+(() => {
+  const figure = document.querySelector('.orbit-figure');
+  const ctx = figure.querySelector('canvas').getContext('2d');
+  if (!ctx) return;
+  const toggle = figure.querySelector('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const {sin, cos, PI} = Math;
+  ctx.setTransform(2,0,0,2,520,486);
+  function point(x,y,r,color) {
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,2*PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function draw(phase) {
+    ctx.clearRect(-260,-243,520,520);
+    for (let j=0; j<18; j++) {
+      const angle = j*.175 + phase*.5;
+      const radius = 73 + 19*sin(phase+angle*2);
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.ellipse(0,0,201,radius,0,0,2*PI);
+      ctx.strokeStyle = j%2 ? '#d4aaff6b' : '#7ce6ff6b';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      const k = phase+j*2.3;
+      point(201*cos(k),radius*sin(k),3,'#7ce6ff');
+      ctx.restore();
+    }
+    for (let j=0; j<1400; j++) {
+      const u = j*.051, v = phase+u*.9, r = 99+13*sin(5*u+phase);
+      point(r*cos(u)*sin(v),r*sin(u),1.45,j%3 ? '#d4aaff' : '#7ce6ff');
+    }
+  }
+  let playing = !motion.matches, visible = true, frame, last = 0, phase = 0;
+  function tick(now) {
+    if (now-last >= 32) {
+      phase += Math.min(80, now-last)*PI/3000;
+      last = now;
+      draw(phase);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    const active = playing && visible && !document.hidden;
+    figure.classList.toggle('running',active);
+    toggle.toggleAttribute('data-paused', !playing);
+    toggle.setAttribute('aria-label',playing ? 'Pause animation' : 'Play animation');
+    if (active) frame = requestAnimationFrame(tick);
+  }
+  draw(phase);
+  toggle.hidden = false;
+  toggle.onclick = () => { playing = !playing; sync(); };
+  motion.addEventListener('change', () => { playing = !motion.matches; sync(); });
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
+  sync();
+})();
+</script>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,10 +83,10 @@
   <title>{% block title %}TaxOptima AI — Tax Planning & Optimisation System{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css', v='orbit2') }}" rel="stylesheet">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -19,10 +95,10 @@
     <!-- Left Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand">
-        <span class="brand-icon"><i class="bi bi-cpu-fill"></i></span>
+        {{ brand_mark() }}
         <div>
           <div class="fw-bold lh-sm brand-wordmark">TaxOptima AI</div>
-          <small class="text-info opacity-75">Tax Intelligence Core</small>
+          <small class="text-info">Indian tax planner</small>
         </div>
       </a>
 
@@ -148,7 +224,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js', v='orbit2') }}"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

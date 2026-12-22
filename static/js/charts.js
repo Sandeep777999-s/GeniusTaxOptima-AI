@@ -2,18 +2,18 @@
 // Strictly renders real Flask backend JSON data.
 
 const GLASS_TOOLTIP = {
-  backgroundColor: "rgba(9, 14, 28, 0.94)",
+  backgroundColor: "rgba(17, 11, 31, 0.94)",
   titleColor: "#f8fafc",
-  bodyColor: "#cbd5e1",
-  borderColor: "rgba(34, 211, 238, 0.45)",
+  bodyColor: "#e1d7ed",
+  borderColor: "rgba(124, 230, 255, 0.45)",
   borderWidth: 1,
   padding: 11,
   cornerRadius: 10,
   displayColors: true,
 };
 
-const GLASS_GRID = { color: "rgba(148, 163, 184, 0.12)" };
-const GLASS_TICK = { color: "#94a3b8", font: { size: 11, family: "Inter, Segoe UI, sans-serif" } };
+const GLASS_GRID = { color: "rgba(193, 166, 235, 0.12)" };
+const GLASS_TICK = { color: "#bdb0d2", font: { size: 11, family: "DM Sans, Segoe UI, sans-serif" } };
 
 function makeVerticalGradient(ctx, topColor, bottomColor) {
   const grad = ctx.createLinearGradient(0, 0, 0, 280);
@@ -27,8 +27,8 @@ function renderRegimeComparisonChart(canvasId, oldTax, newTax, oldTakeHome, newT
   if (!canvas || typeof Chart === "undefined") return;
   const ctx2d = canvas.getContext("2d");
 
-  const taxGrad = makeVerticalGradient(ctx2d, "rgba(34, 211, 238, 0.90)", "rgba(59, 130, 246, 0.35)");
-  const homeGrad = makeVerticalGradient(ctx2d, "rgba(139, 92, 246, 0.85)", "rgba(59, 130, 246, 0.25)");
+  const taxGrad = makeVerticalGradient(ctx2d, "rgba(124, 230, 255, 0.90)", "rgba(158, 99, 238, 0.35)");
+  const homeGrad = makeVerticalGradient(ctx2d, "rgba(139, 92, 246, 0.85)", "rgba(158, 99, 238, 0.25)");
 
   new Chart(canvas, {
     type: "bar",
@@ -39,7 +39,7 @@ function renderRegimeComparisonChart(canvasId, oldTax, newTax, oldTakeHome, newT
           label: "Total Annual Tax (₹)",
           data: [oldTax, newTax],
           backgroundColor: taxGrad,
-          borderColor: "rgba(34, 211, 238, 0.85)",
+          borderColor: "rgba(124, 230, 255, 0.85)",
           borderWidth: 1,
           borderRadius: 10,
           maxBarThickness: 62,
@@ -70,7 +70,7 @@ function renderRegimeComparisonChart(canvasId, oldTax, newTax, oldTakeHome, newT
       plugins: {
         legend: {
           position: "top",
-          labels: { color: "#cbd5e1", usePointStyle: true, boxWidth: 10, font: { size: 12 } },
+          labels: { color: "#e1d7ed", usePointStyle: true, boxWidth: 10, font: { size: 12 } },
         },
         tooltip: {
           ...GLASS_TOOLTIP,
@@ -87,7 +87,7 @@ function renderRegimeComparisonChart(canvasId, oldTax, newTax, oldTakeHome, newT
           border: { display: false },
         },
         x: {
-          ticks: { ...GLASS_TICK, color: "#cbd5e1", font: { weight: "600", size: 12 } },
+          ticks: { ...GLASS_TICK, color: "#e1d7ed", font: { weight: "600", size: 12 } },
           grid: { display: false },
           border: { display: false },
         },
@@ -123,7 +123,7 @@ function renderDoughnutBreakdown(canvasId, labels, values, colors) {
           data: filteredValues,
           backgroundColor: filteredColors,
           borderWidth: 2,
-          borderColor: "rgba(10, 17, 34, 0.9)",
+          borderColor: "rgba(18, 11, 35, 0.9)",
           hoverOffset: 10,
         },
       ],
@@ -141,7 +141,7 @@ function renderDoughnutBreakdown(canvasId, labels, values, colors) {
       plugins: {
         legend: {
           position: "bottom",
-          labels: { color: "#cbd5e1", usePointStyle: true, boxWidth: 10, padding: 14, font: { size: 11 } },
+          labels: { color: "#e1d7ed", usePointStyle: true, boxWidth: 10, padding: 14, font: { size: 11 } },
         },
         tooltip: {
           ...GLASS_TOOLTIP,
@@ -187,8 +187,8 @@ function renderTaxComponentsChart(canvasId, oldRegime, newRegime) {
             newRegime.cess,
             newRegime.total_tax,
           ],
-          backgroundColor: makeVerticalGradient(ctx2d, "rgba(34, 211, 238, 0.90)", "rgba(37, 99, 235, 0.35)"),
-          borderColor: "rgba(34, 211, 238, 0.9)",
+          backgroundColor: makeVerticalGradient(ctx2d, "rgba(124, 230, 255, 0.90)", "rgba(152, 89, 222, 0.35)"),
+          borderColor: "rgba(124, 230, 255, 0.9)",
           borderWidth: 1,
           borderRadius: 7,
         },
@@ -203,7 +203,7 @@ function renderTaxComponentsChart(canvasId, oldRegime, newRegime) {
         delay: (context) => context.dataIndex * 80,
       },
       plugins: {
-        legend: { position: "top", labels: { color: "#cbd5e1", usePointStyle: true, boxWidth: 10 } },
+        legend: { position: "top", labels: { color: "#e1d7ed", usePointStyle: true, boxWidth: 10 } },
         tooltip: {
           ...GLASS_TOOLTIP,
           callbacks: { label: (item) => `${item.dataset.label}: ${formatINR(item.raw)}` },
@@ -248,7 +248,7 @@ function renderDeductionsComparisonChart(canvasId, oldDeductions, newDeductions)
             newDeductions.chapter_via_deductions,
             newDeductions.total_deductions,
           ],
-          backgroundColor: makeVerticalGradient(ctx2d, "rgba(59, 130, 246, 0.90)", "rgba(34, 211, 238, 0.30)"),
+          backgroundColor: makeVerticalGradient(ctx2d, "rgba(158, 99, 238, 0.90)", "rgba(124, 230, 255, 0.30)"),
           borderColor: "rgba(96, 165, 250, 0.9)",
           borderWidth: 1,
           borderRadius: 7,
@@ -264,7 +264,7 @@ function renderDeductionsComparisonChart(canvasId, oldDeductions, newDeductions)
         delay: (context) => context.dataIndex * 85,
       },
       plugins: {
-        legend: { position: "top", labels: { color: "#cbd5e1", usePointStyle: true, boxWidth: 10 } },
+        legend: { position: "top", labels: { color: "#e1d7ed", usePointStyle: true, boxWidth: 10 } },
         tooltip: {
           ...GLASS_TOOLTIP,
           callbacks: { label: (item) => `${item.dataset.label}: ${formatINR(item.raw)}` },
@@ -303,13 +303,13 @@ function renderHistoryTrendChart(canvasId, trendData) {
         {
           label: "New Regime Tax",
           data: trendData.map((d) => d.new_tax),
-          borderColor: "#22d3ee",
-          backgroundColor: makeVerticalGradient(ctx2d, "rgba(34, 211, 238, 0.28)", "rgba(34, 211, 238, 0.0)"),
+          borderColor: "#7ce6ff",
+          backgroundColor: makeVerticalGradient(ctx2d, "rgba(124, 230, 255, 0.28)", "rgba(124, 230, 255, 0.0)"),
           tension: 0.36,
           fill: true,
           pointRadius: 4,
           pointHoverRadius: 7,
-          pointBackgroundColor: "#22d3ee",
+          pointBackgroundColor: "#7ce6ff",
           borderWidth: 2.2,
         },
       ],
@@ -319,7 +319,7 @@ function renderHistoryTrendChart(canvasId, trendData) {
       maintainAspectRatio: false,
       animation: { duration: 1150, easing: "easeOutQuart" },
       plugins: {
-        legend: { position: "top", labels: { color: "#cbd5e1", usePointStyle: true, boxWidth: 10 } },
+        legend: { position: "top", labels: { color: "#e1d7ed", usePointStyle: true, boxWidth: 10 } },
         tooltip: {
           ...GLASS_TOOLTIP,
           callbacks: { label: (item) => `${item.dataset.label}: ${formatINR(item.raw)}` },

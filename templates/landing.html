@@ -1,73 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Welcome — AI-Powered Tax Planning & Optimisation System{% endblock %}
 
-{% block extra_head %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap">
-<style>
-  body {background:#0c071b; margin:0; --accent-cyan:#d4aaff; --glass-bg:#1b1230}
-  section[id] {scroll-margin-top:90px}
-  .orbit-nav,.orbit-hero {color:#fffaff; font:600 16px/1.45 'DM Sans',Inter,sans-serif}
-  .orbit-nav {position:sticky; top:0; z-index:1030; background:#0c071bf5}
-  .orbit-row {width:min(88%,1380px); margin:auto; display:flex; align-items:center; justify-content:space-between}
-  .orbit-nav .orbit-row {height:clamp(76px,7.5vw,100px); border-bottom:1px solid #c7b8dd38}
-  .orbit-links,.orbit-brand {display:flex; align-items:center; gap:clamp(18px,3vw,50px)}
-  .orbit-nav a,.orbit-hero a {text-decoration:none;color:inherit}
-  .orbit-brand {gap:12px; font-size:24px; font-weight:700}
-  .orbit-menu {color:#c7b8dd;font-weight:400}
-  .orbit-nav a:hover,.orbit-hero a:hover {color:#7ce6ff}
-  .orbit-nav .orbit-signup,.orbit-hero .orbit-cta {background:#fffaff;color:#0c071b;border-radius:40px;padding:12px 22px;font-weight:700;transition:background .2s}
-  .orbit-hero .orbit-cta {background:#d4aaff;padding:16px 24px;font-size:18px}
-  .orbit-nav .orbit-signup:hover,.orbit-hero .orbit-cta:hover {background:#7ce6ff;color:#0c071b}
-  .orbit-hero {background:radial-gradient(ellipse 42% 78% at 74% 46%,#371364,transparent)}
-  .orbit-hero .orbit-row {min-height:max(540px,calc(100svh - clamp(76px,7.5vw,100px)));padding:22px 0 48px}
-  .orbit-copy {width:54%}
-  .orbit-copy small {font:700 14px 'Space Grotesk',sans-serif;color:#d4aaff;letter-spacing:.05em}
-  .orbit-copy h1 {font:700 min(4.65vw,74px)/1.23 'DM Sans',Inter,sans-serif;letter-spacing:-.035em;margin:24px 0}
-  .orbit-copy h1 span {display:block;color:#d4aaff}
-  .orbit-copy p {font-size:clamp(17px,1.56vw,24px);font-weight:400;color:#c7b8dd;margin:0 0 38px}
-  .orbit-figure {width:46%;position:relative;aspect-ratio:1;margin:0;background:radial-gradient(circle,#a06aff77,transparent 54%)}
-  .orbit-figure canvas {width:100%;display:block}
-  .orbit-figure span,.orbit-figure figcaption,.orbit-figure button {position:absolute;background:#251d40;border-radius:40px;border:1px solid #d4aaff}
-  .orbit-figure span {padding:1.5% 5%;font-size:clamp(15px,1.4vw,22px);color:#7ce6ff}
-  .orbit-hra {left:10%;top:14%}
-  .orbit-80c {right:10%;top:24%}
-  .orbit-87a {left:10%;top:69%}
-  .orbit-figure figcaption {bottom:3%;left:50%;transform:translateX(-50%);font-weight:400;padding:13px 24px;white-space:nowrap;border-color:#d4aaff88}
-  .orbit-figure button {bottom:4%;right:4%;width:36px;height:36px;color:#e8dbff;cursor:pointer;border-color:#d4aaff66}
-  .orbit-figure button:hover {border-color:#7ce6ff}
-  .orbit-figure button::before {content:"";display:block;margin:auto;width:10px;height:13px;border-inline:3px solid currentColor}
-  .orbit-figure button[data-paused]::before {width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor;transform:translateX(5px)}
-  @media(prefers-reduced-motion:no-preference){
-    .orbit-figure figcaption strong {display:block;font-weight:400;animation:typeQuestion 1.5s steps(26) .8s backwards}
-    @keyframes typeQuestion {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-    .orbit-copy>* {animation:cardEnter .75s backwards}
-    .orbit-copy h1 {animation-delay:.12s}
-    .orbit-copy p {animation-delay:.32s}
-    .orbit-copy .orbit-links {animation-delay:.48s}
-    .orbit-figure span {animation:floatTag 6s ease-in-out infinite alternate;animation-play-state:paused}
-    .orbit-figure.running span {animation-play-state:running}
-    .orbit-figure .orbit-80c {animation-delay:-3s}
-    .orbit-figure .orbit-87a {animation-delay:-5s}
-    @keyframes floatTag {from{transform:translateY(-9px)}to{transform:translateY(9px)}}
-  }
-  @media(max-width:1050px){
-    .orbit-row {width:95%}
-    .orbit-menu {gap:14px}
-    .orbit-brand {font-size:20px}
-    .orbit-figure figcaption {font-size:14px;padding:10px 14px}
-  }
-  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
-{% endblock %}
+
 
 {% block public_content %}
 <nav class="orbit-nav" aria-label="Main navigation">
   <div class="orbit-row">
     <a class="orbit-brand" href="{{ url_for('dashboard.landing') }}">
-      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-        <rect width="36" height="36" rx="11" fill="#d4aaff"/>
-        <path d="M11 26v-8m7 8V13m7 13V8" stroke="#0c071b" stroke-width="5" stroke-linecap="round"/>
-      </svg>TaxOptima AI
+      {{ brand_mark() }}TaxOptima AI
     </a>
     <div class="orbit-links orbit-menu">
       <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#tax-slabs">Tax rules</a>
@@ -89,76 +29,10 @@
         <a href="#how-it-works">How it works</a>
       </div>
     </div>
-    <figure class="orbit-figure">
-      <canvas width="1040" height="1040" aria-hidden="true"></canvas>
-      <span class="orbit-hra">HRA</span><span class="orbit-80c">80C</span><span class="orbit-87a">87A</span>
-      <figcaption><strong>What is an HRA exemption?</strong></figcaption>
-      <button type="button" hidden aria-label="Pause animation"></button>
-    </figure>
+    {{ tax_orbit() }}
   </div>
 </section>
-<script>
-(() => {
-  const figure = document.querySelector('.orbit-figure');
-  const ctx = figure.querySelector('canvas').getContext('2d');
-  if (!ctx) return;
-  const toggle = figure.querySelector('button');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const {sin, cos, PI} = Math;
-  ctx.setTransform(2,0,0,2,520,486);
-  function point(x,y,r,color) {
-    ctx.beginPath();
-    ctx.arc(x,y,r,0,2*PI);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-  function draw(phase) {
-    ctx.clearRect(-260,-243,520,520);
-    for (let j=0; j<18; j++) {
-      const angle = j*.175 + phase*.5;
-      const radius = 73 + 19*sin(phase+angle*2);
-      ctx.save();
-      ctx.rotate(angle);
-      ctx.beginPath();
-      ctx.ellipse(0,0,201,radius,0,0,2*PI);
-      ctx.strokeStyle = j%2 ? '#d4aaff6b' : '#7ce6ff6b';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      const k = phase+j*2.3;
-      point(201*cos(k),radius*sin(k),3,'#7ce6ff');
-      ctx.restore();
-    }
-    for (let j=0; j<1400; j++) {
-      const u = j*.051, v = phase+u*.9, r = 99+13*sin(5*u+phase);
-      point(r*cos(u)*sin(v),r*sin(u),1.45,j%3 ? '#d4aaff' : '#7ce6ff');
-    }
-  }
-  let playing = !motion.matches, visible = true, frame, last = 0, phase = 0;
-  function tick(now) {
-    if (now-last >= 32) {
-      phase += Math.min(80, now-last)*PI/3000;
-      last = now;
-      draw(phase);
-    }
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    const active = playing && visible && !document.hidden;
-    figure.classList.toggle('running',active);
-    toggle.toggleAttribute('data-paused', !playing);
-    toggle.setAttribute('aria-label',playing ? 'Pause animation' : 'Play animation');
-    if (active) frame = requestAnimationFrame(tick);
-  }
-  draw(phase);
-  toggle.hidden = false;
-  toggle.onclick = () => { playing = !playing; sync(); };
-  motion.addEventListener('change', () => { playing = !motion.matches; sync(); });
-  document.addEventListener('visibilitychange',sync);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
-  sync();
-})();
-</script>
+
 
 <!-- Features Section -->
 <section class="py-5" id="features">
@@ -352,4 +226,3 @@
   </div>
 </footer>
 {% endblock %}
-
