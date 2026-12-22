@@ -1,106 +1,164 @@
 {% extends "base.html" %}
 {% block title %}Welcome — AI-Powered Tax Planning & Optimisation System{% endblock %}
 
-{% block public_content %}
-<!-- Desktop Sticky Navigation Bar -->
-<nav class="navbar navbar-expand navbar-dark navbar-landing sticky-top">
-  <div class="container py-1">
-    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('dashboard.landing') }}">
-      <span class="brand-icon" style="width: 34px; height: 34px; font-size: 1rem;"><i class="bi bi-calculator-fill"></i></span>
-      <span>TaxOptima AI</span>
-    </a>
+{% block extra_head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+  body {background:#0c071b; margin:0; --accent-cyan:#d4aaff; --glass-bg:#1b1230}
+  section[id] {scroll-margin-top:90px}
+  .orbit-nav,.orbit-hero {color:#fffaff; font:600 16px/1.45 'DM Sans',Inter,sans-serif}
+  .orbit-nav {position:sticky; top:0; z-index:1030; background:#0c071bf5}
+  .orbit-row {width:min(88%,1380px); margin:auto; display:flex; align-items:center; justify-content:space-between}
+  .orbit-nav .orbit-row {height:clamp(76px,7.5vw,100px); border-bottom:1px solid #c7b8dd38}
+  .orbit-links,.orbit-brand {display:flex; align-items:center; gap:clamp(18px,3vw,50px)}
+  .orbit-nav a,.orbit-hero a {text-decoration:none;color:inherit}
+  .orbit-brand {gap:12px; font-size:24px; font-weight:700}
+  .orbit-menu {color:#c7b8dd;font-weight:400}
+  .orbit-nav a:hover,.orbit-hero a:hover {color:#7ce6ff}
+  .orbit-nav .orbit-signup,.orbit-hero .orbit-cta {background:#fffaff;color:#0c071b;border-radius:40px;padding:12px 22px;font-weight:700;transition:background .2s}
+  .orbit-hero .orbit-cta {background:#d4aaff;padding:16px 24px;font-size:18px}
+  .orbit-nav .orbit-signup:hover,.orbit-hero .orbit-cta:hover {background:#7ce6ff;color:#0c071b}
+  .orbit-hero {background:radial-gradient(ellipse 42% 78% at 74% 46%,#371364,transparent)}
+  .orbit-hero .orbit-row {min-height:max(540px,calc(100svh - clamp(76px,7.5vw,100px)));padding:22px 0 48px}
+  .orbit-copy {width:54%}
+  .orbit-copy small {font:700 14px 'Space Grotesk',sans-serif;color:#d4aaff;letter-spacing:.05em}
+  .orbit-copy h1 {font:700 min(4.65vw,74px)/1.23 'DM Sans',Inter,sans-serif;letter-spacing:-.035em;margin:24px 0}
+  .orbit-copy h1 span {display:block;color:#d4aaff}
+  .orbit-copy p {font-size:clamp(17px,1.56vw,24px);font-weight:400;color:#c7b8dd;margin:0 0 38px}
+  .orbit-figure {width:46%;position:relative;aspect-ratio:1;margin:0;background:radial-gradient(circle,#a06aff77,transparent 54%)}
+  .orbit-figure canvas {width:100%;display:block}
+  .orbit-figure span,.orbit-figure figcaption,.orbit-figure button {position:absolute;background:#251d40;border-radius:40px;border:1px solid #d4aaff}
+  .orbit-figure span {padding:1.5% 5%;font-size:clamp(15px,1.4vw,22px);color:#7ce6ff}
+  .orbit-hra {left:10%;top:14%}
+  .orbit-80c {right:10%;top:24%}
+  .orbit-87a {left:10%;top:69%}
+  .orbit-figure figcaption {bottom:3%;left:50%;transform:translateX(-50%);font-weight:400;padding:13px 24px;white-space:nowrap;border-color:#d4aaff88}
+  .orbit-figure button {bottom:4%;right:4%;width:36px;height:36px;color:#e8dbff;cursor:pointer;border-color:#d4aaff66}
+  .orbit-figure button:hover {border-color:#7ce6ff}
+  .orbit-figure button::before {content:"";display:block;margin:auto;width:10px;height:13px;border-inline:3px solid currentColor}
+  .orbit-figure button[data-paused]::before {width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor;transform:translateX(5px)}
+  @media(prefers-reduced-motion:no-preference){
+    .orbit-figure figcaption strong {display:block;font-weight:400;animation:typeQuestion 1.5s steps(26) .8s backwards}
+    @keyframes typeQuestion {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+    .orbit-copy>* {animation:cardEnter .75s backwards}
+    .orbit-copy h1 {animation-delay:.12s}
+    .orbit-copy p {animation-delay:.32s}
+    .orbit-copy .orbit-links {animation-delay:.48s}
+    .orbit-figure span {animation:floatTag 6s ease-in-out infinite alternate;animation-play-state:paused}
+    .orbit-figure.running span {animation-play-state:running}
+    .orbit-figure .orbit-80c {animation-delay:-3s}
+    .orbit-figure .orbit-87a {animation-delay:-5s}
+    @keyframes floatTag {from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+  }
+  @media(max-width:1050px){
+    .orbit-row {width:95%}
+    .orbit-menu {gap:14px}
+    .orbit-brand {font-size:20px}
+    .orbit-figure figcaption {font-size:14px;padding:10px 14px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+{% endblock %}
 
-    <div class="navbar-collapse">
-      <ul class="navbar-nav me-auto ms-4 gap-2">
-        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#features">Features</a></li>
-        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#how-it-works">How It Works</a></li>
-        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#tax-slabs">FY Tax Rules</a></li>
-      </ul>
-      <div class="d-flex gap-2">
-        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3">Login</a>
-        <a href="{{ url_for('auth.register') }}" class="btn btn-light text-primary fw-semibold btn-sm px-3">Create Account</a>
-      </div>
+{% block public_content %}
+<nav class="orbit-nav" aria-label="Main navigation">
+  <div class="orbit-row">
+    <a class="orbit-brand" href="{{ url_for('dashboard.landing') }}">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#d4aaff"/>
+        <path d="M11 26v-8m7 8V13m7 13V8" stroke="#0c071b" stroke-width="5" stroke-linecap="round"/>
+      </svg>TaxOptima AI
+    </a>
+    <div class="orbit-links orbit-menu">
+      <a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#tax-slabs">Tax rules</a>
+    </div>
+    <div class="orbit-links">
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="orbit-signup" href="{{ url_for('auth.register') }}">Create account</a>
     </div>
   </div>
 </nav>
-
-<!-- Hero Section -->
-<section class="hero-section py-5">
-  <div class="container py-4 py-lg-5">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="badge bg-white bg-opacity-10 text-white border border-light border-opacity-25 rounded-pill px-3 py-2 mb-3">
-          <i class="bi bi-calendar-check me-1"></i>Configured for {{ available_years | join(" • ") }}
-        </span>
-        <h1 class="display-5 fw-bold mb-3 lh-sm">Plan Smarter Under India’s Old &amp; New Tax Regimes</h1>
-        <p class="lead text-light opacity-90 mb-4">
-          Enter your real salary, income, and deductions to get instant Old vs New Regime comparisons
-          backed by configurable Income Tax Department slab rules, Chart.js insights, actionable
-          tax-saving simulations, PDF reports, and an optional Gemini AI explanation assistant.
-        </p>
-        <div class="d-flex flex-wrap gap-3 mb-4">
-          <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-bold text-primary px-4 shadow-sm">
-            <i class="bi bi-rocket-takeoff me-2"></i>Start Free Calculation
-          </a>
-          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
-            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
-          </a>
-        </div>
-        <div class="d-flex flex-wrap gap-4 small text-light opacity-75">
-          <span><i class="bi bi-shield-check me-1"></i>Rule-based accuracy (no AI math)</span>
-          <span><i class="bi bi-file-earmark-pdf me-1"></i>Executive PDF export</span>
-          <span><i class="bi bi-database-check me-1"></i>Saved SQLite history</span>
-        </div>
-      </div>
-
-      <!-- Live Default FY Rule Snapshot (Actual Backend JSON, zero fake user data) -->
-      <div class="col-lg-5">
-        <div class="hero-glass-card p-4 p-md-4 text-dark">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="badge badge-soft-blue px-3 py-1">Active Default Rules</span>
-            <span class="small fw-semibold text-muted">Cess: {{ (default_rule.cess_rate * 100) | round(0) }}%</span>
-          </div>
-          <h2 class="h5 fw-bold mb-3 heading-glass">{{ default_rule.display_name }}</h2>
-
-          <div class="row g-2 mb-3">
-            <div class="col-6">
-              <div class="rounded-3 p-3 bg-light border h-100">
-                <div class="small text-muted fw-semibold">New Std. Deduction</div>
-                <div class="h5 fw-bold text-primary mb-0 mt-1">{{ default_rule.new_regime.standard_deduction | inr }}</div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="rounded-3 p-3 bg-light border h-100">
-                <div class="small text-muted fw-semibold">Old Std. Deduction</div>
-                <div class="h5 fw-bold mb-0 mt-1 heading-glass">{{ default_rule.old_regime.standard_deduction | inr }}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="regime-stat-row">
-            <span class="text-muted">New Regime 87A Threshold</span>
-            <strong class="text-dark">{{ default_rule.new_regime.rebate_87a.income_limit | inr }}</strong>
-          </div>
-          <div class="regime-stat-row">
-            <span class="text-muted">Max New Regime Rebate</span>
-            <strong class="text-success">{{ default_rule.new_regime.rebate_87a.max_rebate | inr }}</strong>
-          </div>
-          <div class="regime-stat-row">
-            <span class="text-muted">Section 80C Cap (Old)</span>
-            <strong>{{ default_rule.deduction_limits.section_80c | inr }}</strong>
-          </div>
-          <div class="regime-stat-row">
-            <span class="text-muted">Sec 80CCD(2) Employer NPS (New)</span>
-            <strong class="text-primary">{{ (default_rule.deduction_limits.nps_80ccd_2_new_private_pct * 100) | round(0) }}% of Basic+DA</strong>
-          </div>
-          <a href="{{ url_for('auth.register') }}" class="btn btn-primary-blue w-100 mt-3">
-            Calculate My Exact Tax <i class="bi bi-arrow-right ms-1"></i>
-          </a>
-        </div>
+<section class="orbit-hero" aria-labelledby="orbit-title">
+  <div class="orbit-row">
+    <div class="orbit-copy">
+      <small>TAXOPTIMA &nbsp; / &nbsp; OFFLINE ASSISTANT</small>
+      <h1 id="orbit-title">Your tax questions,<span>explained.</span></h1>
+      <p>Explore HRA, deductions and rebates with<br>simple explanations based on your inputs.</p>
+      <div class="orbit-links">
+        <a class="orbit-cta" href="{{ url_for('auth.register') }}">Compare regimes &nbsp; →</a>
+        <a href="#how-it-works">How it works</a>
       </div>
     </div>
+    <figure class="orbit-figure">
+      <canvas width="1040" height="1040" aria-hidden="true"></canvas>
+      <span class="orbit-hra">HRA</span><span class="orbit-80c">80C</span><span class="orbit-87a">87A</span>
+      <figcaption><strong>What is an HRA exemption?</strong></figcaption>
+      <button type="button" hidden aria-label="Pause animation"></button>
+    </figure>
   </div>
 </section>
+<script>
+(() => {
+  const figure = document.querySelector('.orbit-figure');
+  const ctx = figure.querySelector('canvas').getContext('2d');
+  if (!ctx) return;
+  const toggle = figure.querySelector('button');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const {sin, cos, PI} = Math;
+  ctx.setTransform(2,0,0,2,520,486);
+  function point(x,y,r,color) {
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,2*PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function draw(phase) {
+    ctx.clearRect(-260,-243,520,520);
+    for (let j=0; j<18; j++) {
+      const angle = j*.175 + phase*.5;
+      const radius = 73 + 19*sin(phase+angle*2);
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.ellipse(0,0,201,radius,0,0,2*PI);
+      ctx.strokeStyle = j%2 ? '#d4aaff6b' : '#7ce6ff6b';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      const k = phase+j*2.3;
+      point(201*cos(k),radius*sin(k),3,'#7ce6ff');
+      ctx.restore();
+    }
+    for (let j=0; j<1400; j++) {
+      const u = j*.051, v = phase+u*.9, r = 99+13*sin(5*u+phase);
+      point(r*cos(u)*sin(v),r*sin(u),1.45,j%3 ? '#d4aaff' : '#7ce6ff');
+    }
+  }
+  let playing = !motion.matches, visible = true, frame, last = 0, phase = 0;
+  function tick(now) {
+    if (now-last >= 32) {
+      phase += Math.min(80, now-last)*PI/3000;
+      last = now;
+      draw(phase);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    const active = playing && visible && !document.hidden;
+    figure.classList.toggle('running',active);
+    toggle.toggleAttribute('data-paused', !playing);
+    toggle.setAttribute('aria-label',playing ? 'Pause animation' : 'Play animation');
+    if (active) frame = requestAnimationFrame(tick);
+  }
+  draw(phase);
+  toggle.hidden = false;
+  toggle.onclick = () => { playing = !playing; sync(); };
+  motion.addEventListener('change', () => { playing = !motion.matches; sync(); });
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
+  sync();
+})();
+</script>
 
 <!-- Features Section -->
 <section class="py-5" id="features">
@@ -145,7 +203,7 @@
         <div class="card-clean p-4 h-100">
           <div class="kpi-icon badge-soft-blue mb-3"><i class="bi bi-stars"></i></div>
           <h3 class="h6 fw-bold">AI Explanation Assistant</h3>
-          <p class="text-muted small mb-0">Optional Gemini API turns pre-computed numbers into beginner-friendly English, with a grounded offline fallback mode.</p>
+          <p class="text-muted small mb-0">The offline assistant explains tax terms and your estimated results in plain English.</p>
         </div>
       </div>
       <div class="col-md-6 col-lg-4">
@@ -196,7 +254,7 @@
   <div class="container py-2">
     <div class="text-center mb-4">
       <h2 class="fw-bold heading-glass">Default Tax Slabs ({{ default_rule.display_name }})</h2>
-      <p class="text-muted small mb-0">Loaded dynamically from <code>tax_rules/</code> configuration files.</p>
+      <p class="text-muted small mb-0">Available financial years: {{ available_years | join(" • ") }}</p>
     </div>
     <div class="row g-4">
       <div class="col-lg-6">
@@ -236,6 +294,49 @@
         </div>
       </div>
     </div>
+    <div class="mx-auto mt-4" style="max-width:680px"><div class="hero-glass-card p-4 p-md-4 text-dark">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge badge-soft-blue px-3 py-1">Active Default Rules</span>
+            <span class="small fw-semibold text-muted">Cess: {{ (default_rule.cess_rate * 100) | round(0) }}%</span>
+          </div>
+          <h2 class="h5 fw-bold mb-3 heading-glass">{{ default_rule.display_name }}</h2>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="rounded-3 p-3 bg-light border h-100">
+                <div class="small text-muted fw-semibold">New Std. Deduction</div>
+                <div class="h5 fw-bold text-primary mb-0 mt-1">{{ default_rule.new_regime.standard_deduction | inr }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="rounded-3 p-3 bg-light border h-100">
+                <div class="small text-muted fw-semibold">Old Std. Deduction</div>
+                <div class="h5 fw-bold mb-0 mt-1 heading-glass">{{ default_rule.old_regime.standard_deduction | inr }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="regime-stat-row">
+            <span class="text-muted">New Regime 87A Threshold</span>
+            <strong class="text-dark">{{ default_rule.new_regime.rebate_87a.income_limit | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Max New Regime Rebate</span>
+            <strong class="text-success">{{ default_rule.new_regime.rebate_87a.max_rebate | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Section 80C Cap (Old)</span>
+            <strong>{{ default_rule.deduction_limits.section_80c | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Sec 80CCD(2) Employer NPS (New)</span>
+            <strong class="text-primary">{{ (default_rule.deduction_limits.nps_80ccd_2_new_private_pct * 100) | round(0) }}% of Basic+DA</strong>
+          </div>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary-blue w-100 mt-3">
+            Estimate my tax <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+    </div>
     <div class="text-center mt-4">
       <a href="{{ url_for('auth.register') }}" class="btn btn-primary-blue px-4 py-2">
         Create Account &amp; Compare All {{ tax_rules | length }} Financial Years
@@ -251,3 +352,4 @@
   </div>
 </footer>
 {% endblock %}
+
