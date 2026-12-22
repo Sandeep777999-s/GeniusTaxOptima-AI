@@ -8,16 +8,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": [
-        "app.py",
-        "config.py",
-        "routes/**",
-        "models/**",
-        "services/**",
-        "tax_rules/**",
-        "templates/**",
-        "static/**"
-      ]
+      "includeFiles": "{app.py,config.py,routes/**,models/**,services/**,tax_rules/**,templates/**,static/**}"
     }
   }
 }
