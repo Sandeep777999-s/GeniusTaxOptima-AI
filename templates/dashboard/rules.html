@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Configurable FY Tax Rules — TaxOptima AI{% endblock %}
+{% block page_title %}Configurable Financial-Year Tax Rules{% endblock %}
+{% block page_subtitle %}Loaded dynamically from JSON files inside tax_rules/ (no hardcoded slabs){% endblock %}
+
+{% block content %}
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-info-circle me-1"></i>
+  To add a new Financial Year in the future, simply drop a new JSON file into the
+  <code>tax_rules/</code> folder and restart Flask. Every rule below is verified against
+  official Indian Income Tax Department publications.
+</div>
+
+{% for fy, rule in tax_rules.items() %}
+<div class="card-clean p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-1 heading-glass">
+        {{ rule.display_name }}
+        {% if rule.is_default %}<span class="badge bg-primary ms-2">Default</span>{% endif %}
+      </h2>
+      <p class="small text-muted mb-0">{{ rule.effective_notes }}</p>
+    </div>
+    <span class="badge badge-soft-blue">Cess: {{ (rule.cess_rate * 100) | round(1) }}%</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- New Regime Table -->
+    <div class="col-lg-6">
+      <div class="border rounded-3 p-3 h-100 bg-light bg-opacity-25">
+        <h3 class="h6 fw-bold text-primary mb-2">{{ rule.new_regime.label }}</h3>
+        <div class="small text-muted mb-2">
+          Std. Deduction: <strong>{{ rule.new_regime.standard_deduction | inr }}</strong> &bull;
+          87A Rebate: up to <strong>{{ rule.new_regime.rebate_87a.max_rebate | inr }}</strong>
+          (taxable ≤ {{ rule.new_regime.rebate_87a.income_limit | inr }})
+        </div>
+        <table class="table table-sm table-clean mb-0">
+          <thead><tr><th>Income Slab</th><th class="text-end">Rate</th></tr></thead>
+          <tbody>
+            {% for s in rule.new_regime.slabs.all %}
+            <tr>
+              <td class="small">
+                {% if s.max %}{{ s.min | inr }} – {{ s.max | inr }}{% else %}Above {{ s.min | inr }}{% endif %}
+              </td>
+              <td class="text-end small fw-semibold">{{ (s.rate * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Old Regime Table -->
+    <div class="col-lg-6">
+      <div class="border rounded-3 p-3 h-100 bg-light bg-opacity-25">
+        <h3 class="h6 fw-bold text-secondary mb-2">{{ rule.old_regime.label }} (Below 60 yrs)</h3>
+        <div class="small text-muted mb-2">
+          Std. Deduction: <strong>{{ rule.old_regime.standard_deduction | inr }}</strong> &bull;
+          87A Rebate: up to <strong>{{ rule.old_regime.rebate_87a.max_rebate | inr }}</strong>
+          (taxable ≤ {{ rule.old_regime.rebate_87a.income_limit | inr }})
+        </div>
+        <table class="table table-sm table-clean mb-0">
+          <thead><tr><th>Income Slab</th><th class="text-end">Rate</th></tr></thead>
+          <tbody>
+            {% for s in rule.old_regime.slabs.below_60 %}
+            <tr>
+              <td class="small">
+                {% if s.max %}{{ s.min | inr }} – {{ s.max | inr }}{% else %}Above {{ s.min | inr }}{% endif %}
+              </td>
+              <td class="text-end small fw-semibold">{{ (s.rate * 100) | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3 pt-2 border-top small text-muted">
+    <div class="mb-1">
+      <strong>Legal Framework:</strong> {{ rule.legal_framework }}
+      &nbsp;|&nbsp;
+      <span class="badge badge-soft-green">{{ rule.verification_status | title }} ({{ rule.verified_date }})</span>
+    </div>
+    {% if rule.section_references %}
+    <div class="d-flex flex-wrap gap-1 my-2">
+      {% for k, v in rule.section_references.items() %}
+        <span class="badge badge-soft-grey fw-normal"><strong>{{ k.replace('_', ' ') | title }}:</strong> {{ v }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="mb-1">
+      <strong>Deduction Limits:</strong>
+      80C: {{ rule.deduction_limits.section_80c | inr }} &bull;
+      80CCD(1B): {{ rule.deduction_limits.section_80ccd_1b | inr }} &bull;
+      80D Self: {{ rule.deduction_limits.section_80d_self_normal | inr }} (Senior: {{ rule.deduction_limits.section_80d_self_senior | inr }}) &bull;
+      24(b): {{ rule.deduction_limits.section_24b_self_occupied | inr }} &bull;
+      80CCD(2) New: {{ (rule.deduction_limits.nps_80ccd_2_new_private_pct * 100) | round(0) }}%
+    </div>
+    <div>
+      <strong>Official Sources:</strong>
+      {% for src in rule.official_sources %}
+        {% if src.startswith('http') %}
+          <a href="{{ src }}" target="_blank" rel="noopener noreferrer" class="me-2">{{ src }}</a>
+        {% else %}
+          <span class="me-2">{{ src }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

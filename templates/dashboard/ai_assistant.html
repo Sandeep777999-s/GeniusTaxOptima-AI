@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}AI Explanation Assistant — TaxOptima AI{% endblock %}
+{% block page_title %}AI Tax Explanation Assistant{% endblock %}
+{% block page_subtitle %}Futuristic offline rule-based chat console backed by your saved tax data{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-clean p-4">
+      <!-- AI Console Header -->
+      <div class="d-flex justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <div class="ai-core-badge"><i class="bi bi-stars"></i></div>
+          <div>
+            <h2 class="h6 fw-bold mb-0 heading-glass">TaxOptima Intelligence Console</h2>
+            <small class="text-muted">Runs locally in Python Flask &bull; Zero external API dependency</small>
+          </div>
+        </div>
+        <span class="badge badge-soft-green px-3 py-2 d-inline-flex align-items-center gap-2">
+          <span class="status-dot" style="background-color: #34d399;"></span>
+          Offline Assistant Active
+        </span>
+      </div>
+
+      <!-- Attached Calculation Context -->
+      <div class="mb-3">
+        <label for="aiCalcSelect" class="form-label small">
+          <i class="bi bi-database-check text-primary me-1"></i>Attach Saved Calculation Context
+        </label>
+        <select id="aiCalcSelect" class="form-select form-select-sm">
+          <option value="">General Tax Rules (no calculation selected)</option>
+          {% for c in calculations %}
+          <option value="{{ c.id }}" {% if selected_id == c.id %}selected{% endif %}>
+            {{ c.label }} ({{ c.financial_year }}) — Best: {{ c.recommended_regime }} (Save {{ c.tax_savings | inr }})
+          </option>
+          {% endfor %}
+        </select>
+        {% if not calculations %}
+        <div class="form-text text-muted">
+          No saved calculations yet. Ask about Sections 80C, 80D, 80CCD(2), 87A, and HRA, or
+          <a href="{{ url_for('dashboard.calculator') }}">run the calculator</a> for personalized answers.
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Suggested Question Chips -->
+      <div class="mb-3">
+        <div class="small fw-semibold text-muted mb-2">
+          <i class="bi bi-lightning-charge text-primary me-1"></i>Quick Prompts
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for sq in suggested_questions %}
+          <button type="button" class="btn btn-sm quick-prompt-btn"
+                  data-prompt="{{ sq.prompt }}">
+            <i class="bi bi-sparkle me-1"></i>{{ sq.label }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Frosted AI Chat Window -->
+      <div class="chat-window mb-3" id="aiChatWindow">
+        {% if logs %}
+          {% for log in logs[:6] | reverse %}
+            <div class="chat-row chat-row-user">
+              <div class="chat-bubble chat-bubble-user">{{ log.question }}</div>
+              <div class="chat-avatar chat-avatar-user"><i class="bi bi-person-fill"></i></div>
+            </div>
+            <div class="chat-row">
+              <div class="chat-avatar chat-avatar-ai"><i class="bi bi-stars"></i></div>
+              <div class="chat-bubble chat-bubble-ai">
+                <div>{{ log.answer }}</div>
+                <div class="small text-muted mt-2">{{ log.provider }} &bull; {{ log.created_at }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-5" id="aiEmptyHint">
+            <div class="ai-core-badge mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
+              <i class="bi bi-cpu"></i>
+            </div>
+            <p class="fw-semibold text-dark mb-1">TaxOptima Offline Assistant Ready</p>
+            <p class="small mb-0">Select a quick prompt above or ask about 80C, 80D, 80CCD(2), 87A, HRA, or Old vs New Regime.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Glowing Command Input Bar -->
+      <form id="aiAskForm" class="d-flex gap-2">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-terminal"></i></span>
+          <input type="text" id="aiQuestionInput" class="form-control"
+                 placeholder="Ask e.g., Explain Section 80C, 80D, 80CCD(2), 87A, HRA, or Old vs New Regime..." required>
+        </div>
+        <button type="submit" class="btn btn-primary-blue px-4 text-nowrap" id="aiSendBtn">
+          <i class="bi bi-send-fill me-1"></i>Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info Sidebar -->
+  <div class="col-lg-4">
+    <div class="card-clean p-4 mb-4">
+      <h3 class="h6 fw-bold mb-3 heading-glass">
+        <i class="bi bi-shield-check text-primary me-1"></i>Offline Architecture
+      </h3>
+      <ul class="small text-muted ps-3 mb-0">
+        <li class="mb-2">Zero external APIs — runs seamlessly offline with instant responses.</li>
+        <li class="mb-2">All financial figures stay strictly on your computer inside SQLite.</li>
+        <li class="mb-2">Quotes exact computed values from the deterministic Python tax engine.</li>
+        <li>Covers Sections <strong>80C</strong>, <strong>80D</strong>, <strong>80CCD(2)</strong>, <strong>87A</strong>, and <strong>HRA</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="card-clean p-4">
+      <h3 class="h6 fw-bold mb-3 heading-glass">
+        <i class="bi bi-list-check text-primary me-1"></i>Supported Topics
+      </h3>
+      <ul class="small text-muted ps-3 mb-0">
+        <li class="mb-1">Old vs New Tax Regime comparison</li>
+        <li class="mb-1">Saved plan summary &amp; monthly tax</li>
+        <li class="mb-1">Tax-saving opportunities</li>
+        <li class="mb-1">Section 80C &amp; Section 80CCD(1B)</li>
+        <li class="mb-1">Section 80D (Self &amp; Parents)</li>
+        <li class="mb-1">Section 80CCD(2) (Employer NPS)</li>
+        <li class="mb-1">Section 87A rebate, marginal relief &amp; 4% cess</li>
+        <li>HRA exemption (Sec 10(13A)), 24(b) &amp; 80TTA/80TTB</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/ai_assistant.js') }}"></script>
+{% endblock %}

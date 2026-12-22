@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Calculation History — TaxOptima AI{% endblock %}
+{% block page_title %}Calculation History &amp; PDF Reports{% endblock %}
+{% block page_subtitle %}Review past tax plans, filter by FY, reload to edit, or export PDF reports{% endblock %}
+
+{% block content %}
+<div class="card-clean p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5 col-lg-4">
+      <form method="GET" action="{{ url_for('dashboard.history') }}" class="d-flex align-items-center gap-2">
+        <label for="fy" class="small fw-semibold text-muted mb-0 text-nowrap">Filter FY:</label>
+        <select name="fy" id="fy" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Financial Years</option>
+          {% for fy, rule in tax_rules.items() %}
+          <option value="{{ fy }}" {% if fy_filter == fy %}selected{% endif %}>{{ rule.display_name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+    <div class="col-md-4 col-lg-5">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" id="historySearchInput" placeholder="Search saved plan label...">
+      </div>
+    </div>
+    <div class="col-md-3 text-end">
+      <a href="{{ url_for('dashboard.calculator') }}" class="btn btn-primary-blue btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>New Calculation
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card-clean p-4">
+  {% if calculations %}
+  <div class="table-responsive">
+    <table class="table table-clean mb-0" id="historyTable">
+      <thead>
+        <tr>
+          <th>Plan Label</th>
+          <th>FY</th>
+          <th class="text-end">Gross Income</th>
+          <th class="text-end">Old Tax</th>
+          <th class="text-end">New Tax</th>
+          <th>Recommended</th>
+          <th class="text-end">Savings</th>
+          <th>Saved On</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in calculations %}
+        <tr data-plan-label="{{ item.label | lower }}">
+          <td class="fw-semibold">{{ item.label }}</td>
+          <td><span class="badge bg-light text-dark border">{{ item.financial_year }}</span></td>
+          <td class="text-end">{{ item.gross_income | inr }}</td>
+          <td class="text-end">{{ item.old_regime_tax | inr }}</td>
+          <td class="text-end">{{ item.new_regime_tax | inr }}</td>
+          <td><span class="badge badge-soft-green">{{ item.recommended_regime }}</span></td>
+          <td class="text-end text-success fw-semibold">{{ item.tax_savings | inr }}</td>
+          <td class="small text-muted text-nowrap">{{ item.created_at }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('dashboard.result', calc_id=item.id) }}" class="btn btn-sm btn-outline-primary" title="View Report">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="{{ url_for('dashboard.calculator', from_id=item.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit / Copy">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{{ url_for('report.download_pdf', calc_id=item.id) }}" class="btn btn-sm btn-outline-success" title="Download PDF">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Delete Calculation"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteConfirmModal"
+                    data-delete-url="{{ url_for('dashboard.delete_history', calc_id=item.id) }}"
+                    data-delete-label="{{ item.label }}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+    <p class="text-muted mb-3">No calculations found for this filter.</p>
+    <a href="{{ url_for('dashboard.calculator') }}" class="btn btn-primary-blue btn-sm">Run a Tax Calculation</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Calculation History Audit Log (from calculation_history SQLite table) -->
+<div class="card-clean p-4 mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0 heading-glass">
+      <i class="bi bi-activity text-primary me-1"></i>Recent Activity Log
+    </h2>
+    <span class="badge badge-soft-grey">Last {{ audit_log | length }} events</span>
+  </div>
+  {% if audit_log %}
+  <div class="table-responsive">
+    <table class="table table-sm table-clean mb-0">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Plan</th>
+          <th>FY</th>
+          <th class="text-end">Gross Income</th>
+          <th>Recommended</th>
+          <th class="text-end">Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in audit_log %}
+        <tr>
+          <td>
+            {% if ev.action == 'CREATED' %}
+              <span class="badge badge-soft-green">CREATED</span>
+            {% elif ev.action == 'PDF_EXPORTED' %}
+              <span class="badge badge-soft-blue">PDF EXPORTED</span>
+            {% else %}
+              <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle">DELETED</span>
+            {% endif %}
+          </td>
+          <td class="small fw-semibold">{{ ev.label }}</td>
+          <td class="small">{{ ev.financial_year }}</td>
+          <td class="small text-end">{{ ev.gross_income | inr }}</td>
+          <td class="small">{{ ev.recommended_regime }}</td>
+          <td class="small text-muted text-end text-nowrap">{{ ev.recorded_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">Events (created, PDF exported, deleted) will be recorded here automatically.</p>
+  {% endif %}
+</div>
+
+<!-- Confirmation Modal before Destructive Delete -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Confirm Deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to permanently delete <strong id="deleteConfirmLabel">this calculation</strong>?
+        This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" id="deleteConfirmForm" action="">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const search = document.getElementById("historySearchInput");
+    const rows = document.querySelectorAll("#historyTable tbody tr");
+    if (!search || !rows.length) return;
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      rows.forEach((row) => {
+        const label = row.getAttribute("data-plan-label") || "";
+        row.style.display = !q || label.includes(q) ? "" : "none";
+      });
+    });
+  });
+</script>
+{% endblock %}

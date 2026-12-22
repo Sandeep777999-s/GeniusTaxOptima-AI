@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Welcome — AI-Powered Tax Planning & Optimisation System{% endblock %}
+
+{% block public_content %}
+<!-- Desktop Sticky Navigation Bar -->
+<nav class="navbar navbar-expand navbar-dark navbar-landing sticky-top">
+  <div class="container py-1">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('dashboard.landing') }}">
+      <span class="brand-icon" style="width: 34px; height: 34px; font-size: 1rem;"><i class="bi bi-calculator-fill"></i></span>
+      <span>TaxOptima AI</span>
+    </a>
+
+    <div class="navbar-collapse">
+      <ul class="navbar-nav me-auto ms-4 gap-2">
+        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#how-it-works">How It Works</a></li>
+        <li class="nav-item"><a class="nav-link text-light opacity-90" href="#tax-slabs">FY Tax Rules</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light text-primary fw-semibold btn-sm px-3">Create Account</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section py-5">
+  <div class="container py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge bg-white bg-opacity-10 text-white border border-light border-opacity-25 rounded-pill px-3 py-2 mb-3">
+          <i class="bi bi-calendar-check me-1"></i>Configured for {{ available_years | join(" • ") }}
+        </span>
+        <h1 class="display-5 fw-bold mb-3 lh-sm">Plan Smarter Under India’s Old &amp; New Tax Regimes</h1>
+        <p class="lead text-light opacity-90 mb-4">
+          Enter your real salary, income, and deductions to get instant Old vs New Regime comparisons
+          backed by configurable Income Tax Department slab rules, Chart.js insights, actionable
+          tax-saving simulations, PDF reports, and an optional Gemini AI explanation assistant.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-bold text-primary px-4 shadow-sm">
+            <i class="bi bi-rocket-takeoff me-2"></i>Start Free Calculation
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 small text-light opacity-75">
+          <span><i class="bi bi-shield-check me-1"></i>Rule-based accuracy (no AI math)</span>
+          <span><i class="bi bi-file-earmark-pdf me-1"></i>Executive PDF export</span>
+          <span><i class="bi bi-database-check me-1"></i>Saved SQLite history</span>
+        </div>
+      </div>
+
+      <!-- Live Default FY Rule Snapshot (Actual Backend JSON, zero fake user data) -->
+      <div class="col-lg-5">
+        <div class="hero-glass-card p-4 p-md-4 text-dark">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge badge-soft-blue px-3 py-1">Active Default Rules</span>
+            <span class="small fw-semibold text-muted">Cess: {{ (default_rule.cess_rate * 100) | round(0) }}%</span>
+          </div>
+          <h2 class="h5 fw-bold mb-3 heading-glass">{{ default_rule.display_name }}</h2>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="rounded-3 p-3 bg-light border h-100">
+                <div class="small text-muted fw-semibold">New Std. Deduction</div>
+                <div class="h5 fw-bold text-primary mb-0 mt-1">{{ default_rule.new_regime.standard_deduction | inr }}</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="rounded-3 p-3 bg-light border h-100">
+                <div class="small text-muted fw-semibold">Old Std. Deduction</div>
+                <div class="h5 fw-bold mb-0 mt-1 heading-glass">{{ default_rule.old_regime.standard_deduction | inr }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="regime-stat-row">
+            <span class="text-muted">New Regime 87A Threshold</span>
+            <strong class="text-dark">{{ default_rule.new_regime.rebate_87a.income_limit | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Max New Regime Rebate</span>
+            <strong class="text-success">{{ default_rule.new_regime.rebate_87a.max_rebate | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Section 80C Cap (Old)</span>
+            <strong>{{ default_rule.deduction_limits.section_80c | inr }}</strong>
+          </div>
+          <div class="regime-stat-row">
+            <span class="text-muted">Sec 80CCD(2) Employer NPS (New)</span>
+            <strong class="text-primary">{{ (default_rule.deduction_limits.nps_80ccd_2_new_private_pct * 100) | round(0) }}% of Basic+DA</strong>
+          </div>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary-blue w-100 mt-3">
+            Calculate My Exact Tax <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" id="features">
+  <div class="container py-2">
+    <div class="text-center mb-5">
+      <span class="badge badge-soft-blue px-3 py-2 mb-2">Complete Full-Stack Platform</span>
+      <h2 class="fw-bold heading-glass">Key Capabilities</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Designed for clarity, accuracy, and transparency—every figure displayed comes straight from our Python tax calculation engine.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-blue mb-3"><i class="bi bi-columns-gap"></i></div>
+          <h3 class="h6 fw-bold">Old vs New Comparison Cards</h3>
+          <p class="text-muted small mb-0">Instant side-by-side comparison cards highlighting the winning regime, taxable income, deductions, rebates, cess, and monthly tax.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-green mb-3"><i class="bi bi-lightbulb"></i></div>
+          <h3 class="h6 fw-bold">Deterministic Optimisation</h3>
+          <p class="text-muted small mb-0">Simulates unused 80C, 80CCD(1B), 80CCD(2), and 80D limits against actual slab formulas to show exact rupee savings.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-blue mb-3"><i class="bi bi-bar-chart-line"></i></div>
+          <h3 class="h6 fw-bold">Interactive Chart.js Visuals</h3>
+          <p class="text-muted small mb-0">Bar, doughnut, component-breakdown, and multi-plan trend charts powered directly by your saved SQLite records.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-grey mb-3"><i class="bi bi-sliders2"></i></div>
+          <h3 class="h6 fw-bold">Configurable FY JSON Rules</h3>
+          <p class="text-muted small mb-0">Switch between FY 2024-25, FY 2025-26, and FY 2026-27 cleanly. Add future years simply by dropping in a JSON file.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-blue mb-3"><i class="bi bi-stars"></i></div>
+          <h3 class="h6 fw-bold">AI Explanation Assistant</h3>
+          <p class="text-muted small mb-0">Optional Gemini API turns pre-computed numbers into beginner-friendly English, with a grounded offline fallback mode.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean p-4 h-100">
+          <div class="kpi-icon badge-soft-green mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h3 class="h6 fw-bold">PDF Reports &amp; Secure History</h3>
+          <p class="text-muted small mb-0">Export formatted ReportLab PDFs with charts and slab tables, reload past plans to edit, and protect accounts with hashed passwords.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5" style="background: rgba(8, 13, 25, 0.45);" id="how-it-works">
+  <div class="container py-2">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold heading-glass">How It Works in 3 Steps</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card-clean p-4 h-100 text-center">
+          <div class="step-badge mx-auto">1</div>
+          <h3 class="h6 fw-bold">Enter Income &amp; Deductions</h3>
+          <p class="small text-muted mb-0">Add your salary breakup, rent paid, other income, and investments under 80C, 80CCD, 80D, 24(b), 80E, and 80G.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-clean p-4 h-100 text-center">
+          <div class="step-badge mx-auto">2</div>
+          <h3 class="h6 fw-bold">Compare Regimes Instantly</h3>
+          <p class="small text-muted mb-0">Flask computes Old and New Regime taxes slab-by-slab with HRA, 87A rebate, marginal relief, surcharge, and 4% cess.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-clean p-4 h-100 text-center">
+          <div class="step-badge mx-auto">3</div>
+          <h3 class="h6 fw-bold">Optimise, Ask AI &amp; Export PDF</h3>
+          <p class="small text-muted mb-0">Review savings tips, ask plain-English questions, and download your executive tax report as a PDF.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live FY Tax Slabs Preview (From Backend Config) -->
+<section class="py-5" id="tax-slabs">
+  <div class="container py-2">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold heading-glass">Default Tax Slabs ({{ default_rule.display_name }})</h2>
+      <p class="text-muted small mb-0">Loaded dynamically from <code>tax_rules/</code> configuration files.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card-clean p-4 h-100">
+          <h3 class="h6 fw-bold text-primary mb-3"><i class="bi bi-check2-circle me-1"></i>{{ default_rule.new_regime.label }}</h3>
+          <div class="table-responsive">
+            <table class="table table-sm table-clean mb-0">
+              <thead><tr><th>Taxable Income Slab</th><th class="text-end">Tax Rate</th></tr></thead>
+              <tbody>
+                {% for s in default_rule.new_regime.slabs.all %}
+                <tr>
+                  <td class="small">{% if s.max %}{{ s.min | inr }} – {{ s.max | inr }}{% else %}Above {{ s.min | inr }}{% endif %}</td>
+                  <td class="text-end small fw-bold text-primary">{{ (s.rate * 100) | round(0) }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card-clean p-4 h-100">
+          <h3 class="h6 fw-bold text-secondary mb-3"><i class="bi bi-layers me-1"></i>{{ default_rule.old_regime.label }} (Below 60 yrs)</h3>
+          <div class="table-responsive">
+            <table class="table table-sm table-clean mb-0">
+              <thead><tr><th>Taxable Income Slab</th><th class="text-end">Tax Rate</th></tr></thead>
+              <tbody>
+                {% for s in default_rule.old_regime.slabs.below_60 %}
+                <tr>
+                  <td class="small">{% if s.max %}{{ s.min | inr }} – {{ s.max | inr }}{% else %}Above {{ s.min | inr }}{% endif %}</td>
+                  <td class="text-end small fw-bold">{{ (s.rate * 100) | round(0) }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary-blue px-4 py-2">
+        Create Account &amp; Compare All {{ tax_rules | length }} Financial Years
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="py-4 text-center text-muted small border-top" style="background: rgba(6, 9, 19, 0.72);">
+  <div class="container">
+    <strong>TaxOptima AI</strong> &copy; 2026 &nbsp;|&nbsp; Educational Final-Year Project &nbsp;|&nbsp;
+    Verify final tax filings on <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer">incometax.gov.in</a>
+  </div>
+</footer>
+{% endblock %}

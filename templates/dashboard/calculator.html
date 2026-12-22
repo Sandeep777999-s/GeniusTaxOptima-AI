@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block title %}Income &amp; Deductions Calculator — TaxOptima AI{% endblock %}
+{% block page_title %}Income &amp; Deductions Calculator{% endblock %}
+{% block page_subtitle %}Enter annual figures in Indian Rupees (₹) — calculations run deterministically on Flask{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('dashboard.calculator') }}" id="taxCalculatorForm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <!-- Guided Section Navigation Pills -->
+  <div class="calc-step-nav mb-4" role="tablist" aria-label="Calculator sections">
+    <button type="button" class="calc-step-btn active" data-step-target="section-profile">
+      <i class="bi bi-person-badge"></i><span>1. Profile &amp; FY</span>
+    </button>
+    <button type="button" class="calc-step-btn" data-step-target="section-salary">
+      <i class="bi bi-briefcase"></i><span>2. Salary Income</span>
+    </button>
+    <button type="button" class="calc-step-btn" data-step-target="section-other-income">
+      <i class="bi bi-cash-stack"></i><span>3. Other Income</span>
+    </button>
+    <button type="button" class="calc-step-btn" data-step-target="section-deductions">
+      <i class="bi bi-shield-plus"></i><span>4. Deductions</span>
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Form Column -->
+    <div class="col-xl-8">
+      <!-- 1. Profile & Financial Year -->
+      <section class="card-clean p-4 mb-4" id="section-profile" style="scroll-margin-top: 90px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div class="form-section-header border-0 pb-0 mb-0">
+            <i class="bi bi-person-badge text-primary"></i>
+            <span>1. Plan Details &amp; Taxpayer Profile</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="fillDemoBtn">
+            <i class="bi bi-magic me-1"></i>Fill Sample Data
+          </button>
+        </div>
+        <hr class="mt-0 mb-3">
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="label" class="form-label">Plan Label</label>
+            <input type="text" class="form-control" id="label" name="label"
+                   value="{{ form_data.get('label', '') }}" placeholder="e.g., My FY 2026-27 Salary Plan">
+          </div>
+          <div class="col-md-6">
+            <label for="financial_year" class="form-label">Financial Year</label>
+            <select class="form-select" id="financial_year" name="financial_year">
+              {% for fy, rule in tax_rules.items() %}
+              <option value="{{ fy }}" {% if form_data.get('financial_year', default_fy) == fy %}selected{% endif %}>
+                {{ rule.display_name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="age_category" class="form-label">Age Category</label>
+            <select class="form-select" id="age_category" name="age_category">
+              <option value="below_60" {% if form_data.get('age_category') == 'below_60' %}selected{% endif %}>Below 60 Years</option>
+              <option value="60_to_80" {% if form_data.get('age_category') == '60_to_80' %}selected{% endif %}>Senior Citizen (60 – 80 yrs)</option>
+              <option value="above_80" {% if form_data.get('age_category') == 'above_80' %}selected{% endif %}>Super Senior (Above 80 yrs)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="employment_type" class="form-label">Employment Type (Sec 80CCD(2))</label>
+            <select class="form-select" id="employment_type" name="employment_type">
+              <option value="private" {% if form_data.get('employment_type') == 'private' %}selected{% endif %}>Private Sector Employee</option>
+              <option value="govt" {% if form_data.get('employment_type') == 'govt' %}selected{% endif %}>Central / State Govt Employee</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <div class="alert alert-light border small mb-0 py-2" id="fyRulesNote">
+              {{ tax_rules[form_data.get('financial_year', default_fy)].effective_notes }}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Annual Salary Income Form -->
+      <section class="card-clean p-4 mb-4" id="section-salary" style="scroll-margin-top: 90px;">
+        <div class="form-section-header">
+          <i class="bi bi-briefcase text-primary"></i>
+          <span>2. Annual Salary Income Form</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="basic_salary" class="form-label">Basic Salary (per year)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="basic_salary" name="basic_salary"
+                     value="{{ form_data.get('basic_salary', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="da_salary" class="form-label">Dearness Allowance (DA)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="da_salary" name="da_salary"
+                     value="{{ form_data.get('da_salary', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="hra_received" class="form-label">HRA Received</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="hra_received" name="hra_received"
+                     value="{{ form_data.get('hra_received', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="special_allowance" class="form-label">Special &amp; Other Allowances</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="special_allowance" name="special_allowance"
+                     value="{{ form_data.get('special_allowance', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="bonus_other_salary" class="form-label">Annual Bonus / Variable Pay</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="bonus_other_salary" name="bonus_other_salary"
+                     value="{{ form_data.get('bonus_other_salary', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="professional_tax" class="form-label d-flex justify-content-between">
+              <span>Professional Tax Paid</span>
+              <span class="badge badge-soft-grey">Old Max ₹2,500</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" max="5000" step="100" class="form-control" id="professional_tax" name="professional_tax"
+                     value="{{ form_data.get('professional_tax', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="annual_rent_paid" class="form-label">Annual Rent Paid (HRA Exemption)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="annual_rent_paid" name="annual_rent_paid"
+                     value="{{ form_data.get('annual_rent_paid', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="is_metro" name="is_metro"
+                     {% if form_data.get('is_metro') %}checked{% endif %}>
+              <label class="form-check-label fw-semibold small" for="is_metro">
+                Metro City (Mumbai, Delhi, Kolkata, Chennai)
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Other Income Sources Form -->
+      <section class="card-clean p-4 mb-4" id="section-other-income" style="scroll-margin-top: 90px;">
+        <div class="form-section-header">
+          <i class="bi bi-cash-stack text-primary"></i>
+          <span>3. Other Income Sources Form</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="business_income" class="form-label">Business / Freelance Net Income</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="business_income" name="business_income"
+                     value="{{ form_data.get('business_income', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="rental_income" class="form-label d-flex justify-content-between">
+              <span>Gross Rental Income</span>
+              <span class="badge badge-soft-blue">30% std ded</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="rental_income" name="rental_income"
+                     value="{{ form_data.get('rental_income', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="savings_interest" class="form-label">Savings Bank Interest</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="savings_interest" name="savings_interest"
+                     value="{{ form_data.get('savings_interest', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="fd_interest" class="form-label">FD / RD Interest</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="fd_interest" name="fd_interest"
+                     value="{{ form_data.get('fd_interest', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="other_income" class="form-label">Other Taxable Income</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="other_income" name="other_income"
+                     value="{{ form_data.get('other_income', 0) }}">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Tax Deductions Form -->
+      <section class="card-clean p-4 mb-4" id="section-deductions" style="scroll-margin-top: 90px;">
+        <div class="form-section-header">
+          <i class="bi bi-shield-plus text-primary"></i>
+          <span>4. Tax Deductions Form (Chapter VI-A &amp; Sec 24(b))</span>
+        </div>
+        <p class="small text-muted mb-3">
+          Standard deduction is applied automatically by the backend. Most deductions apply to the Old Regime,
+          except <strong>Section 80CCD(2)</strong> (Employer NPS), which applies to both regimes.
+        </p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="deduction_80c" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 80C (EPF, PPF, ELSS, LIC)</span>
+              <span class="badge badge-soft-grey" id="cap80c">Max ₹1,50,000</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80c" name="deduction_80c"
+                     value="{{ form_data.get('deduction_80c', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="deduction_80ccd_1b" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 80CCD(1B) (Self NPS)</span>
+              <span class="badge badge-soft-grey" id="cap80ccd1b">Max ₹50,000</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80ccd_1b" name="deduction_80ccd_1b"
+                     value="{{ form_data.get('deduction_80ccd_1b', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="employer_nps" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 80CCD(2) (Employer NPS)</span>
+              <span class="badge badge-soft-blue" id="cap80ccd2">Both Regimes</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="employer_nps" name="employer_nps"
+                     value="{{ form_data.get('employer_nps', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="home_loan_interest_24b" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 24(b) Home Loan Interest</span>
+              <span class="badge badge-soft-grey" id="cap24b">Max ₹2,00,000</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="home_loan_interest_24b" name="home_loan_interest_24b"
+                     value="{{ form_data.get('home_loan_interest_24b', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="deduction_80d_self" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 80D Health Ins. (Self/Family)</span>
+              <span class="badge badge-soft-grey" id="cap80dSelf">Max ₹25,000</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80d_self" name="deduction_80d_self"
+                     value="{{ form_data.get('deduction_80d_self', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="deduction_80d_parents" class="form-label d-flex justify-content-between gap-2">
+              <span>Sec 80D Health Ins. (Parents)</span>
+              <span class="badge badge-soft-grey" id="cap80dParents">Max ₹25,000</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80d_parents" name="deduction_80d_parents"
+                     value="{{ form_data.get('deduction_80d_parents', 0) }}">
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="parents_senior" name="parents_senior"
+                     {% if form_data.get('parents_senior') %}checked{% endif %}>
+              <label class="form-check-label small fw-semibold" for="parents_senior">
+                Parents are Senior Citizens (60+ yrs — increases Sec 80D limit automatically)
+              </label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="deduction_80e" class="form-label">Sec 80E (Education Loan Interest)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80e" name="deduction_80e"
+                     value="{{ form_data.get('deduction_80e', 0) }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="deduction_80g" class="form-label">Sec 80G (Eligible Donations)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" min="0" step="100" class="form-control" id="deduction_80g" name="deduction_80g"
+                     value="{{ form_data.get('deduction_80g', 0) }}">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sticky Live Summary Sidebar -->
+    <div class="col-xl-4">
+      <div class="card-clean p-4 sticky-summary-card">
+        <h2 class="h6 fw-bold mb-3 heading-glass">
+          <i class="bi bi-eye text-primary me-1"></i>Live Input Summary
+        </h2>
+        <div class="regime-stat-row">
+          <span class="text-muted">Gross Salary</span>
+          <strong id="previewGrossSalary">₹0</strong>
+        </div>
+        <div class="regime-stat-row">
+          <span class="text-muted">Other Income (Net)</span>
+          <strong id="previewOtherIncome">₹0</strong>
+        </div>
+        <div class="regime-stat-row py-2">
+          <span class="fw-bold text-dark">Gross Total Income</span>
+          <strong class="text-primary fs-6" id="previewGrossTotal">₹0</strong>
+        </div>
+        <div class="regime-stat-row">
+          <span class="text-muted">Est. HRA Exemption (Old)</span>
+          <strong class="text-success" id="previewHraExemption">₹0</strong>
+        </div>
+        <div class="regime-stat-row">
+          <span class="text-muted">Deductions Entered</span>
+          <strong id="previewDeductions">₹0</strong>
+        </div>
+        <div class="regime-stat-row">
+          <span class="text-muted">Std. Ded. (Old / New)</span>
+          <strong class="small"><span id="previewStdOld">₹50,000</span> / <span id="previewStdNew">₹75,000</span></strong>
+        </div>
+
+        <button type="submit" class="btn btn-primary-blue w-100 py-2 mt-3 mb-2 shadow-sm">
+          <i class="bi bi-calculator-fill me-2"></i>Calculate &amp; Compare Regimes
+        </button>
+        <button type="reset" class="btn btn-outline-secondary w-100 btn-sm">
+          Clear / Reset Inputs
+        </button>
+        <p class="small text-muted mt-3 mb-0">
+          <i class="bi bi-lock me-1"></i>Final slab tax, Section 87A rebate, marginal relief, surcharge &amp; cess are calculated strictly on the Flask backend.
+        </p>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.FY_NOTES = {
+    {% for fy, rule in tax_rules.items() %}
+    {{ fy | tojson }}: {{ rule.effective_notes | tojson }},
+    {% endfor %}
+  };
+  window.FY_LIMITS = {
+    {% for fy, rule in tax_rules.items() %}
+    {{ fy | tojson }}: {{ rule.deduction_limits | tojson }},
+    {% endfor %}
+  };
+  window.FY_STD_DED = {
+    {% for fy, rule in tax_rules.items() %}
+    {{ fy | tojson }}: {
+      old: {{ rule.old_regime.standard_deduction | tojson }},
+      new: {{ rule.new_regime.standard_deduction | tojson }}
+    },
+    {% endfor %}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+{% endblock %}

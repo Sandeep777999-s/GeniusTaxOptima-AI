@@ -1,0 +1,103 @@
+{
+  "financial_year": "2024-25",
+  "assessment_year": "2025-26",
+  "display_name": "FY 2024-25 (AY 2025-26)",
+  "is_default": false,
+  "verification_status": "verified",
+  "verified_date": "2026-12-22",
+  "legal_framework": "Income-tax Act, 1961 (as amended by Finance (No. 2) Act, 2024)",
+  "section_references": {
+    "new_regime": "Section 115BAC",
+    "rebate": "Section 87A (Resident Individuals)",
+    "standard_deduction": "Section 16(ia)",
+    "section_80c": "Section 80C",
+    "section_80d": "Section 80D",
+    "section_80ccd_2": "Section 80CCD(2)",
+    "rounding": "Sections 288A & 288B"
+  },
+  "effective_notes": "Reflects Finance (No. 2) Act, 2024 amendments: New Regime standard deduction raised to ₹75,000, revised slabs up to ₹15L, and Section 80CCD(2) limit raised to 14% for private sector under the New Regime.",
+  "official_sources": [
+    "https://www.incometaxindia.gov.in",
+    "https://www.incometax.gov.in",
+    "https://www.indiabudget.gov.in",
+    "Finance (No. 2) Act, 2024"
+  ],
+  "cess_rate": 0.04,
+  "deduction_limits": {
+    "section_80c": 150000,
+    "section_80ccd_1b": 50000,
+    "section_80d_self_normal": 25000,
+    "section_80d_self_senior": 50000,
+    "section_80d_parents_normal": 25000,
+    "section_80d_parents_senior": 50000,
+    "section_24b_self_occupied": 200000,
+    "section_80tta": 10000,
+    "section_80ttb": 50000,
+    "professional_tax_max": 2500,
+    "nps_80ccd_2_old_private_pct": 0.10,
+    "nps_80ccd_2_old_govt_pct": 0.14,
+    "nps_80ccd_2_new_private_pct": 0.14,
+    "nps_80ccd_2_new_govt_pct": 0.14,
+    "employer_pf_nps_combined_cap": 750000
+  },
+  "old_regime": {
+    "label": "Old Tax Regime",
+    "standard_deduction": 50000,
+    "rebate_87a": {
+      "income_limit": 500000,
+      "max_rebate": 12500,
+      "marginal_relief": false
+    },
+    "slabs": {
+      "below_60": [
+        { "min": 0, "max": 250000, "rate": 0.00 },
+        { "min": 250000, "max": 500000, "rate": 0.05 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ],
+      "60_to_80": [
+        { "min": 0, "max": 300000, "rate": 0.00 },
+        { "min": 300000, "max": 500000, "rate": 0.05 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ],
+      "above_80": [
+        { "min": 0, "max": 500000, "rate": 0.00 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ]
+    },
+    "surcharge": [
+      { "min": 0, "max": 5000000, "rate": 0.00 },
+      { "min": 5000000, "max": 10000000, "rate": 0.10 },
+      { "min": 10000000, "max": 20000000, "rate": 0.15 },
+      { "min": 20000000, "max": 50000000, "rate": 0.25 },
+      { "min": 50000000, "max": null, "rate": 0.37 }
+    ]
+  },
+  "new_regime": {
+    "label": "New Tax Regime (Sec 115BAC)",
+    "standard_deduction": 75000,
+    "rebate_87a": {
+      "income_limit": 700000,
+      "max_rebate": 25000,
+      "marginal_relief": true
+    },
+    "slabs": {
+      "all": [
+        { "min": 0, "max": 300000, "rate": 0.00 },
+        { "min": 300000, "max": 700000, "rate": 0.05 },
+        { "min": 700000, "max": 1000000, "rate": 0.10 },
+        { "min": 1000000, "max": 1200000, "rate": 0.15 },
+        { "min": 1200000, "max": 1500000, "rate": 0.20 },
+        { "min": 1500000, "max": null, "rate": 0.30 }
+      ]
+    },
+    "surcharge": [
+      { "min": 0, "max": 5000000, "rate": 0.00 },
+      { "min": 5000000, "max": 10000000, "rate": 0.10 },
+      { "min": 10000000, "max": 20000000, "rate": 0.15 },
+      { "min": 20000000, "max": null, "rate": 0.25 }
+    ]
+  }
+}

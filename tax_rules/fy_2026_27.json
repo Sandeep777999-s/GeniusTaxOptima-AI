@@ -1,0 +1,104 @@
+{
+  "financial_year": "2026-27",
+  "assessment_year": "2027-28",
+  "display_name": "FY 2026-27 (Tax Year 2026-27 / AY 2027-28)",
+  "is_default": true,
+  "verification_status": "verified",
+  "verified_date": "2026-12-22",
+  "legal_framework": "Income-tax Act, 2025 (effective 1 April 2026) & Finance Act, 2026",
+  "section_references": {
+    "new_regime": "Section 202 (formerly Sec 115BAC)",
+    "rebate": "Section 156 (formerly Sec 87A, Resident Individuals)",
+    "standard_deduction": "Section 19 (formerly Sec 16(ia))",
+    "section_80c": "Section 123 & Schedule XV (formerly Sec 80C)",
+    "section_80d": "Section 126 (formerly Sec 80D)",
+    "section_80ccd_2": "Section 124 (formerly Sec 80CCD(2))",
+    "rounding": "Nearest Rs. 10 (formerly Secs 288A & 288B)"
+  },
+  "effective_notes": "Verified under Finance Act, 2026 & Income-tax Act, 2025 (unified 'Tax Year 2026-27' effective 1 April 2026): New Regime slabs (0-4L Nil to >24L 30%), ₹75,000 standard deduction, rebate up to ₹60,000 for resident individuals up to ₹12L taxable (₹12.75L salaried gross) with marginal relief, and surcharge capped at 25% (vs 37% above ₹5 Cr in Old Regime). Old Regime remains elective with ₹50,000 standard deduction and ₹12,500 rebate up to ₹5L.",
+  "official_sources": [
+    "https://www.incometaxindia.gov.in",
+    "https://www.incometax.gov.in",
+    "https://www.indiabudget.gov.in",
+    "Finance Act, 2026 & Income-tax Act, 2025"
+  ],
+  "cess_rate": 0.04,
+  "deduction_limits": {
+    "section_80c": 150000,
+    "section_80ccd_1b": 50000,
+    "section_80d_self_normal": 25000,
+    "section_80d_self_senior": 50000,
+    "section_80d_parents_normal": 25000,
+    "section_80d_parents_senior": 50000,
+    "section_24b_self_occupied": 200000,
+    "section_80tta": 10000,
+    "section_80ttb": 50000,
+    "professional_tax_max": 2500,
+    "nps_80ccd_2_old_private_pct": 0.10,
+    "nps_80ccd_2_old_govt_pct": 0.14,
+    "nps_80ccd_2_new_private_pct": 0.14,
+    "nps_80ccd_2_new_govt_pct": 0.14,
+    "employer_pf_nps_combined_cap": 750000
+  },
+  "old_regime": {
+    "label": "Old Tax Regime",
+    "standard_deduction": 50000,
+    "rebate_87a": {
+      "income_limit": 500000,
+      "max_rebate": 12500,
+      "marginal_relief": false
+    },
+    "slabs": {
+      "below_60": [
+        { "min": 0, "max": 250000, "rate": 0.00 },
+        { "min": 250000, "max": 500000, "rate": 0.05 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ],
+      "60_to_80": [
+        { "min": 0, "max": 300000, "rate": 0.00 },
+        { "min": 300000, "max": 500000, "rate": 0.05 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ],
+      "above_80": [
+        { "min": 0, "max": 500000, "rate": 0.00 },
+        { "min": 500000, "max": 1000000, "rate": 0.20 },
+        { "min": 1000000, "max": null, "rate": 0.30 }
+      ]
+    },
+    "surcharge": [
+      { "min": 0, "max": 5000000, "rate": 0.00 },
+      { "min": 5000000, "max": 10000000, "rate": 0.10 },
+      { "min": 10000000, "max": 20000000, "rate": 0.15 },
+      { "min": 20000000, "max": 50000000, "rate": 0.25 },
+      { "min": 50000000, "max": null, "rate": 0.37 }
+    ]
+  },
+  "new_regime": {
+    "label": "New Tax Regime (Default — Sec 202 / 115BAC)",
+    "standard_deduction": 75000,
+    "rebate_87a": {
+      "income_limit": 1200000,
+      "max_rebate": 60000,
+      "marginal_relief": true
+    },
+    "slabs": {
+      "all": [
+        { "min": 0, "max": 400000, "rate": 0.00 },
+        { "min": 400000, "max": 800000, "rate": 0.05 },
+        { "min": 800000, "max": 1200000, "rate": 0.10 },
+        { "min": 1200000, "max": 1600000, "rate": 0.15 },
+        { "min": 1600000, "max": 2000000, "rate": 0.20 },
+        { "min": 2000000, "max": 2400000, "rate": 0.25 },
+        { "min": 2400000, "max": null, "rate": 0.30 }
+      ]
+    },
+    "surcharge": [
+      { "min": 0, "max": 5000000, "rate": 0.00 },
+      { "min": 5000000, "max": 10000000, "rate": 0.10 },
+      { "min": 10000000, "max": 20000000, "rate": 0.15 },
+      { "min": 20000000, "max": null, "rate": 0.25 }
+    ]
+  }
+}

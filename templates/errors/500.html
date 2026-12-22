@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Error — TaxOptima AI{% endblock %}
+
+{% block content %}
+<div class="card-clean p-5 text-center mx-auto" style="max-width: 520px;">
+  <div class="display-5 text-danger mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
+  <h2 class="h4 fw-bold mb-2">Unable to Process Request</h2>
+  <p class="text-muted mb-4">{{ message or "An unexpected error occurred. Please try again." }}</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-blue">Back to Dashboard</a>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="card-clean p-5 text-center" style="max-width: 520px;">
+    <div class="display-5 text-danger mb-2"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    <h2 class="h4 fw-bold mb-2">Unable to Process Request</h2>
+    <p class="text-muted mb-4">{{ message or "An unexpected error occurred. Please try again." }}</p>
+    <a href="{{ url_for('dashboard.landing') }}" class="btn btn-primary-blue">Return Home</a>
+  </div>
+</div>
+{% endblock %}
