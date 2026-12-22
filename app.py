@@ -7,7 +7,7 @@ Run locally with:
 import secrets
 import sys
 from pathlib import Path
-from flask import Flask, render_template, session
+from flask import Flask, render_template, session, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Guarantee the project root is on sys.path in serverless runtimes (e.g., Vercel)
@@ -85,6 +85,17 @@ def create_app(test_config: dict | None = None) -> Flask:
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_hex(24)
 
+    if app.config["IS_VERCEL"]:
+        app.config["SESSION_REFRESH_EACH_REQUEST"] = False
+        from routes.portable_plan import restore
+        app.before_request(restore)
+
+        @app.after_request
+        def protect_financial_pages(response):
+            if request.endpoint != "static":
+                response.headers["Cache-Control"] = "private, no-store"
+            return response
+
     @app.context_processor
     def inject_globals():
         return {
@@ -124,3 +135,4 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(debug=app.config["DEBUG"], host="127.0.0.1", port=5000)
+

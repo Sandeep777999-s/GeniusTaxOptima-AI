@@ -34,6 +34,13 @@
       </button>
     </form>
 
+    {% if config.IS_VERCEL %}
+    <form action="{{ url_for('auth.demo') }}" method="post" class="mb-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-outline-primary w-100" type="submit">Try calculator as guest</button>
+      <p class="small text-muted mt-2 mb-0">Demo accounts and history are temporary. Use sample data only.</p>
+    </form>
+    {% endif %}
     <div class="text-center small text-muted">
       New here?
       <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none">Create an account</a>
@@ -41,3 +48,4 @@
   </div>
 </div>
 {% endblock %}
+

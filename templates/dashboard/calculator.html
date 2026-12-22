@@ -4,6 +4,9 @@
 {% block page_subtitle %}Enter annual figures in Indian Rupees (₹) — calculations run deterministically on Flask{% endblock %}
 
 {% block content %}
+{% if config.IS_VERCEL %}
+<p class="small text-muted">Demo mode · Use sample data. This browser keeps your latest plan encrypted for up to 24 hours or until logout. Download a PDF to keep a copy.</p>
+{% endif %}
 <form method="POST" action="{{ url_for('dashboard.calculator') }}" id="taxCalculatorForm">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
@@ -384,3 +387,4 @@
 </script>
 <script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
 {% endblock %}
+

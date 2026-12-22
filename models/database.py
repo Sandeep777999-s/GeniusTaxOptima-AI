@@ -49,13 +49,13 @@ def close_db(exception: Optional[BaseException] = None) -> None:
         db.close()
 
 
-def init_db(app) -> None:
+def init_db(app, connection=None) -> None:
     """Safely initialize all required SQLite tables without dropping existing data."""
     try:
         db_path = Path(app.config["DATABASE_PATH"])
         db_path.parent.mkdir(parents=True, exist_ok=True)
 
-        conn = sqlite3.connect(str(db_path))
+        conn = connection if connection is not None else sqlite3.connect(str(db_path))
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.executescript(
             """
@@ -217,7 +217,8 @@ def init_db(app) -> None:
                 conn.execute("PRAGMA foreign_keys = ON;")
 
         conn.commit()
-        conn.close()
+        if connection is None:
+            conn.close()
     except sqlite3.Error as exc:
         raise DatabaseError("Failed to initialize the SQLite database schema.") from exc
 
@@ -283,6 +284,7 @@ def save_calculation(
     inputs: dict[str, Any],
     results: dict[str, Any],
     recommendations: list[dict[str, Any]],
+    *, plan_id: Optional[int] = None,
 ) -> int:
     """Atomically save a calculation across all 4 normalized tables.
 
@@ -304,15 +306,15 @@ def save_calculation(
         cursor = db.execute(
             """
             INSERT INTO tax_calculations (
-                user_id, label, financial_year, gross_income,
+                id, user_id, label, financial_year, gross_income,
                 old_taxable_income, new_taxable_income,
                 old_regime_tax, new_regime_tax, recommended_regime,
                 tax_savings, results_json, recommendations_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                user_id,
+                plan_id, user_id,
                 clean_label,
                 financial_year,
                 gross_income,
@@ -670,3 +672,4 @@ def list_ai_explanations(
         return [dict(row) for row in rows]
     except sqlite3.Error as exc:
         raise DatabaseError("Failed to load AI explanation history.") from exc
+

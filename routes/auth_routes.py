@@ -4,7 +4,7 @@ import re
 import sqlite3
 
 from flask import (
-    Blueprint,
+    Blueprint, current_app, abort,
     flash,
     redirect,
     render_template,
@@ -16,6 +16,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from models.database import DatabaseError, create_user, get_user_by_email
 from routes.security import verify_csrf_token
+
+from routes.portable_plan import owner_tag
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -73,6 +75,8 @@ def register():
         session.clear()
         session.permanent = True
         session["user_id"] = user_id
+        if current_app.config["IS_VERCEL"]:
+            session["account_tag"] = owner_tag(password_hash)
         session["user_name"] = full_name
         flash("Welcome! Your account has been created successfully.", "success")
         return redirect(url_for("dashboard.index"))
@@ -103,11 +107,24 @@ def login():
         session.clear()
         session.permanent = True
         session["user_id"] = user["id"]
+        if current_app.config["IS_VERCEL"]:
+            session["account_tag"] = owner_tag(user["password_hash"])
         session["user_name"] = user["full_name"]
         flash(f"Welcome back, {user['full_name']}!", "success")
         return redirect(url_for("dashboard.index"))
 
     return render_template("auth/login.html", form_data={})
+
+
+@auth_bp.post("/demo")
+def demo():
+    if not current_app.config["IS_VERCEL"]:
+        abort(404)
+    verify_csrf_token()
+    if "user_id" not in session:
+        session.clear()
+        session.update(user_id=-1, user_name="Guest")
+    return redirect(url_for("dashboard.calculator"))
 
 
 @auth_bp.route("/logout", methods=["POST"])
@@ -117,3 +134,4 @@ def logout():
     session.clear()
     flash("You have been logged out securely.", "info")
     return redirect(url_for("auth.login"))
+

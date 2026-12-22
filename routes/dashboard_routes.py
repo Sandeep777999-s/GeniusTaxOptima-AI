@@ -1,5 +1,7 @@
 """Core application routes: dashboard, calculator, results, recommendations, history."""
 
+import secrets
+from routes.portable_plan import remember
 from flask import (
     Blueprint,
     current_app,
@@ -176,6 +178,7 @@ def calculator():
                 inputs=inputs,
                 results=results,
                 recommendations=recommendations,
+                plan_id=(secrets.randbits(48) + 1) if current_app.config["IS_VERCEL"] else None,
             )
         except DatabaseError:
             flash("Could not save your calculation due to a database error. Please try again.", "danger")
@@ -186,7 +189,12 @@ def calculator():
                 form_data=inputs,
                 active_page="calculator",
             )
-        flash("Tax calculation completed and saved to your history!", "success")
+        if current_app.config["IS_VERCEL"]:
+            remember(calc_id, inputs)
+            session["latest_id"] = calc_id
+            flash("Comparison ready. Download your PDF before leaving this temporary session.", "success")
+        else:
+            flash("Tax calculation completed and saved to your history!", "success")
         return redirect(url_for("dashboard.result", calc_id=calc_id))
 
     # Optional: preload inputs when editing/duplicating a previous calculation.
@@ -276,7 +284,11 @@ def delete_history(calc_id: int):
         flash("Unable to delete calculation due to a database error.", "danger")
         return redirect(url_for("dashboard.history"))
     if removed:
+        if session.get("latest_id") == calc_id:
+            session.pop("latest_plan", None)
+            session.pop("latest_id", None)
         flash("Calculation deleted from your history.", "info")
     else:
         flash("Calculation could not be found.", "warning")
     return redirect(url_for("dashboard.history"))
+
