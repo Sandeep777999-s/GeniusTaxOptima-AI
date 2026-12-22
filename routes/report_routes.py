@@ -34,6 +34,10 @@ def download_pdf(calc_id: int):
         return redirect(url_for("dashboard.history"))
 
     user_row = get_user_by_id(user_id)
+    if not user_row:
+        session.clear()
+        flash("Your session expired or the temporary database reset. Please log in again.", "warning")
+        return redirect(url_for("auth.login"))
     ai_notes = list_ai_explanations(user_id, calculation_id=calc_id, limit=1)
     latest_note = ai_notes[0] if ai_notes else None
 

@@ -15,6 +15,7 @@ from models.database import (
     DatabaseError,
     delete_calculation,
     get_calculation_by_id,
+    get_user_by_id,
     list_calculation_history,
     list_calculations_for_user,
     save_calculation,
@@ -163,6 +164,10 @@ def calculator():
 
         recommendations = generate_recommendations(inputs, results, rule)
         label = inputs["label"] or f"Tax Plan — {rule['financial_year']}"
+        if not get_user_by_id(session["user_id"]):
+            session.clear()
+            flash("Your session expired or the temporary database reset. Please log in again.", "warning")
+            return redirect(url_for("auth.login"))
         try:
             calc_id = save_calculation(
                 user_id=session["user_id"],

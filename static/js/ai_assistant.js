@@ -130,9 +130,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       removeTypingIndicator();
       appendBubble(
-        "Could not reach the local Flask server. Make sure 'python app.py' is running and try again.",
+        "Could not reach the server. Please check your connection and try again.",
         false,
-        "Local Server Unreachable",
+        "Server Unreachable",
         true
       );
     } finally {

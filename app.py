@@ -8,6 +8,7 @@ import secrets
 import sys
 from pathlib import Path
 from flask import Flask, render_template, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Guarantee the project root is on sys.path in serverless runtimes (e.g., Vercel)
 BASE_DIR = Path(__file__).resolve().parent
@@ -48,11 +49,25 @@ def format_inr(value) -> str:
 
 def create_app(test_config: dict | None = None) -> Flask:
     """Create, configure, and return the Flask application instance."""
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=str(BASE_DIR / "templates"),
+        static_folder=str(BASE_DIR / "static"),
+    )
     app.config.from_object(Config)
 
     if test_config:
         app.config.update(test_config)
+
+    if app.config.get("IS_VERCEL"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        if not app.config.get("SECRET_KEY_CONFIGURED") and not app.config.get("TESTING"):
+            print(
+                "[TaxOptima] WARNING: FLASK_SECRET_KEY is not set in Vercel "
+                "Environment Variables. Sessions and CSRF tokens will reset across "
+                "serverless instances.",
+                file=sys.stderr,
+            )
 
     # Load configurable FY tax rules from JSON files in tax_rules/
     app.config["TAX_RULES"] = load_all_tax_rules(app.config["TAX_RULES_DIR"])
