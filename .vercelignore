@@ -1,0 +1,26 @@
+# Secrets and local environment files
+.env
+*.env
+!.env.example
+
+# Local virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database & tests (do not bundle into Vercel Lambda)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+tests/
+
+# IDE & OS files
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
