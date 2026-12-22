@@ -9,14 +9,12 @@
       <canvas width="1040" height="1040" aria-hidden="true"></canvas>
       <span class="orbit-hra">HRA</span><span class="orbit-80c">80C</span><span class="orbit-87a">87A</span>
       <figcaption><strong>What is an HRA exemption?</strong></figcaption>
-      <button type="button" hidden aria-label="Pause animation"></button>
     </figure>
 <script>
 (() => {
   const figure = document.querySelector('.orbit-figure');
   const ctx = figure.querySelector('canvas').getContext('2d');
   if (!ctx) return;
-  const toggle = figure.querySelector('button');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const {sin, cos, PI} = Math;
   ctx.setTransform(2,0,0,2,520,486);
@@ -47,7 +45,7 @@
       point(r*cos(u)*sin(v),r*sin(u),1.45,j%3 ? '#d4aaff' : '#7ce6ff');
     }
   }
-  let playing = !motion.matches, visible = true, frame, last = 0, phase = 0;
+  let visible = true, frame, last = 0, phase = 0;
   function tick(now) {
     if (now-last >= 32) {
       phase += Math.min(80, now-last)*PI/3000;
@@ -58,16 +56,12 @@
   }
   function sync() {
     cancelAnimationFrame(frame);
-    const active = playing && visible && !document.hidden;
+    const active = !motion.matches && visible && !document.hidden;
     figure.classList.toggle('running',active);
-    toggle.toggleAttribute('data-paused', !playing);
-    toggle.setAttribute('aria-label',playing ? 'Pause animation' : 'Play animation');
     if (active) frame = requestAnimationFrame(tick);
   }
   draw(phase);
-  toggle.hidden = false;
-  toggle.onclick = () => { playing = !playing; sync(); };
-  motion.addEventListener('change', () => { playing = !motion.matches; sync(); });
+  motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(figure);
   sync();
